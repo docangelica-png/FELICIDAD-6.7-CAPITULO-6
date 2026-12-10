@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felicidad - Taller Interactivo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 214, 10, 0.32), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(56, 189, 248, 0.28), transparent 40%),
+        radial-gradient(circle at 18% 85%, rgba(251, 191, 36, 0.28), transparent 40%),
+        #eef5ff;
+      color: #162447;
+      line-height: 1.5;
+      padding: 20px 12px 40px;
+    }
+
+    .word-sheet {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 8% 6%, rgba(254, 240, 138, 0.55), transparent 40%),
+        radial-gradient(circle at 92% 12%, rgba(186, 230, 253, 0.5), transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(253, 230, 138, 0.45), transparent 42%),
+        linear-gradient(170deg, #fffdf5 0%, #f0f9ff 52%, #fffbeb 100%);
+      border-radius: 22px;
+      padding: 28px 32px 30px;
+      box-shadow: 0 14px 40px rgba(22, 36, 71, 0.14);
+      border: 2px solid #ffffff;
+      overflow: hidden;
+    }
+
+    .joy-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .spark {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatSpark 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatSpark {
+      0% { transform: translateY(0px) scale(0.8); opacity: 0.45; }
+      100% { transform: translateY(-8px) scale(1.25); opacity: 1; }
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .joy-header {
+      position: relative;
+      text-align: center;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 52%, #f59e0b 100%);
+      border-radius: 22px;
+      padding: 20px 24px 22px;
+      margin-bottom: 16px;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.25);
+      border: 2.5px solid #ffffff;
+    }
+
+    .header-heart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #f59e0b;
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      animation: heartBeat 2.2s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.14); }
+      50% { transform: scale(0.98); }
+      75% { transform: scale(1.1); }
+    }
+
+    .joy-header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(2rem, 4.2vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 3px 12px rgba(15, 35, 85, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .joy-header p {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #fffdf5;
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.45;
+      text-shadow: 0 1px 6px rgba(15, 35, 85, 0.25);
+    }
+
+    .voice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .voice-btn {
+      border: none;
+      cursor: pointer;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .voice-btn.stop {
+      background: linear-gradient(135deg, #475569, #1e293b);
+    }
+
+    .pill-select {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #93c5fd;
+      background: #ffffff;
+      color: #162447;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(22, 36, 71, 0.06);
+    }
+
+    .voice-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .happiness-wall {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brick-row {
+      display: grid;
+      gap: 12px;
+    }
+
+    .row-1 { grid-template-columns: 36% 1fr; }
+    .row-2 { grid-template-columns: 1fr 42%; }
+    .row-3 { grid-template-columns: 66% 1fr; }
+    .row-4 { grid-template-columns: 1fr; }
+
+    .joy-brick {
+      position: relative;
+      border-radius: 18px;
+      padding: 12px 14px;
+      border: 2px solid #ffffff;
+      box-shadow:
+        0 6px 18px rgba(22, 36, 71, 0.1),
+        inset 0 0 16px rgba(255, 255, 255, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.28s ease, filter 0.28s ease;
+    }
+
+    .b-gold1  { background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%); }
+    .b-blue1  { background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); }
+    .b-sky1   { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); }
+    .b-amber1 { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); }
+    .b-royal  { background: linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%); }
+    .b-honey  { background: linear-gradient(135deg, #fde047 0%, #eab308 100%); }
+    .b-ocean  { background: linear-gradient(135deg, #0284c7 0%, #f59e0b 100%); }
+
+    .joy-brick.glowing {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow:
+        0 0 18px rgba(251, 191, 36, 0.95),
+        0 0 32px rgba(56, 189, 248, 0.7);
+      filter: brightness(1.05);
+      z-index: 4;
+    }
+
+    .brick-inner-layout {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .heart-emblem {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      color: #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
+      animation: heartBeat 2.4s ease-in-out infinite;
+    }
+
+    .joy-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.95);
+      color: #162447;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.42;
+      resize: vertical;
+      outline: none;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .joy-brick.glowing .joy-input {
+      background: #ffffff;
+      box-shadow: 0 0 14px rgba(254, 240, 138, 0.95);
+    }
+
+    .joy-input::placeholder {
+      color: #64748b;
+    }
+
+    .actions-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-joy {
+      border: none;
+      cursor: pointer;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(22, 36, 71, 0.18);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-save { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-pdf  { background: linear-gradient(135deg, #0284c7, #1d4ed8); }
+    .btn-clear {
+      background: #ffffff;
+      color: #162447;
+      border: 1.5px solid rgba(22, 36, 71, 0.22);
+    }
+
+    .btn-joy:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+
+    .status-toast {
+      width: 100%;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0369a1;
+      min-height: 18px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .status-toast.visible {
+      opacity: 1;
+    }
+
+    @media (max-width: 640px) {
+      .word-sheet { padding: 18px 14px 22px; }
+      .row-1, .row-2, .row-3, .row-4 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      @page { size: letter portrait; margin: 8mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      .word-sheet { max-width: 100% !important; box-shadow: none !important; border: none !important; padding: 12px 16px !important; }
+      .voice-bar, .actions-footer, .status-toast { display: none !important; }
+      .joy-input { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="word-sheet">
+    <div class="joy-sparkles" aria-hidden="true">
+      <span class="spark" style="top:6%; left:8%; width:9px; height:9px; background:#fbbf24; box-shadow:0 0 12px #fbbf24;"></span>
+      <span class="spark" style="top:12%; right:10%; width:10px; height:10px; background:#38bdf8; box-shadow:0 0 12px #38bdf8; animation-delay:0.7s;"></span>
+      <span class="spark" style="bottom:14%; right:5%; width:9px; height:9px; background:#f59e0b; box-shadow:0 0 12px #f59e0b; animation-delay:1.5s;"></span>
+    </div>
+
+    <div class="content-layer">
+      <header class="joy-header">
+        <div class="header-heart-badge" aria-hidden="true">&#10084;</div>
+        <h1 id="titleText">Felicidad</h1>
+        <p id="subtitleText">EN ESTOS ESPACIOS, ESCRIBE ACCIONES, COSAS, LUGARES O PERSONAS QUE TE HACEN SENTIR BIEN Y FELIZ</p>
+      </header>
+
+      <div class="voice-bar">
+        <select id="langSelect" class="pill-select" aria-label="Idioma">
+          <option value="es">Idioma: Español</option>
+          <option value="en">Language: English</option>
+        </select>
+        <select id="genderSelect" class="pill-select" aria-label="Voz">
+          <option value="female">Voz: Mujer</option>
+          <option value="male">Voz: Hombre</option>
+        </select>
+        <button type="button" class="voice-btn" id="btnVoz">Escuchar instrucción</button>
+        <button type="button" class="voice-btn stop" id="btnCallar">Detener</button>
+      </div>
+
+      <main class="happiness-wall" aria-label="Espacios para escribir sobre la felicidad">
+        <div class="brick-row row-1">
+          <div class="joy-brick b-gold1">
+            <textarea class="joy-input" data-key="felicidad_b1" aria-label="Espacio 1" placeholder="Escribe aquí..."></textarea>
+          </div>
+          <div class="joy-brick b-blue1">
+            <textarea class="joy-input" data-key="felicidad_b2" aria-label="Espacio 2" placeholder="Escribe aquí..."></textarea>
+          </div>
+        </div>
+
+        <div class="brick-row row-2">
+          <div class="joy-brick b-sky1">
+            <textarea class="joy-input" data-key="felicidad_b3" aria-label="Espacio 3" placeholder="Escribe aquí..."></textarea>
+          </div>
+          <div class="joy-brick b-amber1">
+            <textarea class="joy-input" data-key="felicidad_b4" aria-label="Espacio 4" placeholder="Escribe aquí..."></textarea>
+          </div>
+        </div>
+
+        <div class="brick-row row-3">
+          <div class="joy-brick b-royal">
+            <div class="brick-inner-layout">
+              <div class="heart-emblem" aria-hidden="true">&#10084;</div>
+              <textarea class="joy-input" data-key="felicidad_b5" aria-label="Espacio 5" placeholder="Escribe aquí..."></textarea>
+            </div>
+          </div>
+          <div class="joy-brick b-honey">
+            <textarea class="joy-input" data-key="felicidad_b6" aria-label="Espacio 6" placeholder="Escribe aquí..."></textarea>
+          </div>
+        </div>
+
+        <div class="brick-row row-4">
+          <div class="joy-brick b-ocean">
+            <textarea class="joy-input" data-key="felicidad_b7" aria-label="Espacio 7" placeholder="Escribe aquí..."></textarea>
+          </div>
+        </div>
+      </main>
+
+      <div class="actions-footer">
+        <button type="button" class="btn-joy btn-save" id="btnGuardar">Guardar respuestas</button>
+        <button type="button" class="btn-joy btn-pdf" id="btnPdf">Descargar / Imprimir PDF</button>
+        <button type="button" class="btn-joy btn-clear" id="btnLimpiar">Limpiar respuestas</button>
+        <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const bricks = document.querySelectorAll('.joy-brick');
+      const inputs = document.querySelectorAll('.joy-input');
+      const btnGuardar = document.getElementById('btnGuardar');
+      const btnPdf = document.getElementById('btnPdf');
+      const btnLimpiar = document.getElementById('btnLimpiar');
+      const toast = document.getElementById('statusToast');
+      const btnVoz = document.getElementById('btnVoz');
+      const btnCallar = document.getElementById('btnCallar');
+      const langSelect = document.getElementById('langSelect');
+      const genderSelect = document.getElementById('genderSelect');
+      const titleText = document.getElementById('titleText');
+      const subtitleText = document.getElementById('subtitleText');
+
+      const i18n = {
+        es: {
+          title: 'Felicidad',
+          subtitle: 'EN ESTOS ESPACIOS, ESCRIBE ACCIONES, COSAS, LUGARES O PERSONAS QUE TE HACEN SENTIR BIEN Y FELIZ',
+          genderFemale: 'Voz: Mujer',
+          genderMale: 'Voz: Hombre',
+          listen: 'Escuchar instrucción',
+          stop: 'Detener',
+          placeholder: 'Escribe aquí...',
+          save: 'Guardar respuestas',
+          pdf: 'Descargar / Imprimir PDF',
+          clear: 'Limpiar respuestas',
+          savedMsg: 'Respuestas guardadas correctamente.',
+          clearedMsg: 'Campos limpiados.',
+          speech: 'Felicidad. En estos espacios, escribe acciones, cosas, lugares o personas que te hacen sentir bien y feliz.'
+        },
+        en: {
+          title: 'Happiness',
+          subtitle: 'IN THESE SPACES, WRITE ACTIONS, THINGS, PLACES, OR PEOPLE THAT MAKE YOU FEEL GOOD AND HAPPY',
+          genderFemale: 'Voice: Woman',
+          genderMale: 'Voice: Man',
+          listen: 'Listen to instructions',
+          stop: 'Stop',
+          placeholder: 'Write here...',
+          save: 'Save answers',
+          pdf: 'Download / Print PDF',
+          clear: 'Clear answers',
+          savedMsg: 'Answers saved successfully.',
+          clearedMsg: 'Fields cleared.',
+          speech: 'Happiness. In these spaces, write actions, things, places, or people that make you feel good and happy.'
+        }
+      };
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('visible'), 3000);
+      }
+
+      function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.max(54, el.scrollHeight) + 'px';
+      }
+
+      function applyLanguage(lang) {
+        const t = i18n[lang] || i18n.es;
+        document.documentElement.lang = lang;
+        titleText.textContent = t.title;
+        subtitleText.textContent = t.subtitle;
+        genderSelect.options[0].textContent = t.genderFemale;
+        genderSelect.options[1].textContent = t.genderMale;
+        btnVoz.textContent = t.listen;
+        btnCallar.textContent = t.stop;
+        btnGuardar.textContent = t.save;
+        btnPdf.textContent = t.pdf;
+        btnLimpiar.textContent = t.clear;
+        inputs.forEach(ta => { ta.placeholder = t.placeholder; });
+        updateGenderSelectorVisibility();
+      }
+
+      langSelect.addEventListener('change', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        applyLanguage(langSelect.value);
+      });
+
+      genderSelect.addEventListener('change', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+
+      inputs.forEach((ta) => {
+        const key = ta.getAttribute('data-key');
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved !== null) {
+            ta.value = saved;
+            autoResize(ta);
+          }
+        } catch (e) {}
+
+        ta.addEventListener('focus', () => {
+          bricks.forEach((b) => b.classList.remove('glowing'));
+          const parent = ta.closest('.joy-brick');
+          if (parent) parent.classList.add('glowing');
+        });
+
+        ta.addEventListener('blur', () => {
+          const parent = ta.closest('.joy-brick');
+          if (parent) parent.classList.remove('glowing');
+        });
+
+        ta.addEventListener('input', () => {
+          autoResize(ta);
+          try { localStorage.setItem(key, ta.value); } catch (e) {}
+        });
+      });
+
+      bricks.forEach((brick) => {
+        brick.addEventListener('click', (e) => {
+          const ta = brick.querySelector('.joy-input');
+          if (ta && e.target !== ta) ta.focus();
+        });
+      });
+
+      btnGuardar.addEventListener('click', () => {
+        inputs.forEach((ta) => {
+          try { localStorage.setItem(ta.getAttribute('data-key'), ta.value); } catch (e) {}
+        });
+        showToast(i18n[langSelect.value].savedMsg);
+      });
+
+      btnPdf.addEventListener('click', () => {
+        inputs.forEach((ta) => autoResize(ta));
+        setTimeout(() => window.print(), 120);
+      });
+
+      btnLimpiar.addEventListener('click', () => {
+        inputs.forEach((ta) => {
+          ta.value = '';
+          autoResize(ta);
+          try { localStorage.removeItem(ta.getAttribute('data-key')); } catch (e) {}
+        });
+        showToast(i18n[langSelect.value].clearedMsg);
+      });
+
+
+      function getVoicesList() {
+        if (!('speechSynthesis' in window)) return [];
+        return window.speechSynthesis.getVoices() || [];
+      }
+
+      function findRealVoices(lang) {
+        const all = getVoicesList();
+        const femaleKeywords = /female|woman|mujer|salome|salomé|paulina|sabina|dalia|paloma|camila|luisa|maria|maría|soledad|monica|mónica|valeria|ximena|andrea|daniela|sofia|sofía|helena|laura|elvira|aria|jenny|ava|emma|samantha|zira|victoria|natalia|carolina|paola/i;
+        const maleKeywords = /male|man|hombre|gonzalo|raul|raúl|alonso|tomas|tomás|juan|carlos|diego|luis|miguel|andres|andrés|mateo|sebastian|sebastián|pablo|alvaro|álvaro|jorge|fernando|alejandro|david|guy|andrew|christopher|mark|james|daniel|matthew|enrique|emilio/i;
+
+        if (lang === 'en') {
+          const enPool = all.filter(v => /^en-(US|CA|GB|AU)/i.test(v.lang));
+          const pool = enPool.length ? enPool : all.filter(v => /^en/i.test(v.lang));
+          const female = pool.find(v => femaleKeywords.test(v.name)) || pool[0] || null;
+          const male = pool.find(v => maleKeywords.test(v.name) && !femaleKeywords.test(v.name)) || null;
+          return { female, male };
+        } else {
+          const isNotSpain = (v) => !/es-ES|spain|españa|castellano|helena|laura|pablo|alvaro|álvaro|elvira/i.test(v.lang + ' ' + v.name);
+          const latam = all.filter(v => /^es/i.test(v.lang) && isNotSpain(v));
+          const pool = latam.length ? latam : all.filter(v => /^es/i.test(v.lang));
+
+          const colFem = pool.find(v => /es-CO/i.test(v.lang) && femaleKeywords.test(v.name));
+          const colAnyFem = pool.find(v => /es-CO/i.test(v.lang) && !maleKeywords.test(v.name));
+          const latFem = pool.find(v => femaleKeywords.test(v.name));
+          const female = colFem || colAnyFem || latFem || pool[0] || null;
+
+          const colMale = pool.find(v => /es-CO/i.test(v.lang) && maleKeywords.test(v.name) && !femaleKeywords.test(v.name));
+          const latMale = pool.find(v => maleKeywords.test(v.name) && !femaleKeywords.test(v.name));
+          const male = colMale || latMale || null;
+
+          return { female, male };
+        }
+      }
+
+      function updateGenderSelectorVisibility() {
+        const lang = langSelect.value;
+        const voices = findRealVoices(lang);
+        if (voices.female && voices.male) {
+          genderSelect.style.display = 'inline-block';
+        } else {
+          genderSelect.style.display = 'none';
+          genderSelect.value = 'female';
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        getVoicesList();
+        updateGenderSelectorVisibility();
+        window.speechSynthesis.onvoiceschanged = () => {
+          getVoicesList();
+          updateGenderSelectorVisibility();
+        };
+      }
+
+
+      btnVoz.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const lang = langSelect.value;
+        const gender = genderSelect.value;
+        const t = i18n[lang] || i18n.es;
+        const utter = new SpeechSynthesisUtterance(t.speech);
+        const voices = findRealVoices(lang);
+        const chosen = (gender === 'male' && voices.male) ? voices.male : voices.female;
+        if (chosen) {
+          utter.voice = chosen;
+          utter.lang = chosen.lang;
+        } else {
+          utter.lang = lang === 'en' ? 'en-US' : 'es-CO';
+        }
+        utter.rate = 0.94;
+        utter.pitch = 1.02;
+        window.speechSynthesis.speak(utter);
+      });
+
+      btnCallar.addEventListener('click', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+    })();
+  </script>
+</body>
+</html>
